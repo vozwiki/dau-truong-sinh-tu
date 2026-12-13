@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đấu Trường Sinh Tử</title>
+  <link rel="stylesheet" href="utilities.css">
+  <link rel="stylesheet" href="icons.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-[#030611] text-slate-100 min-h-screen font-['Arial'] overflow-hidden selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- TOP HEADER / RETRO ARCADE MARQUEE -->
+  <header class="arena-toolbar h-12 bg-slate-950/95 border-b-2 border-amber-500/40 flex items-center justify-between px-4 z-50 relative select-none">
+    <div class="flex min-w-0 items-center gap-3">
+      <div class="w-8 h-8 rounded bg-gradient-to-tr from-rose-600 via-amber-500 to-cyan-400 flex items-center justify-center text-sm shadow-md border border-amber-300">
+        <span class="arena-emoji" aria-hidden="true">🥊</span>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-['Chakra_Petch'] font-black text-sm lg:text-base tracking-wider bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-300 bg-clip-text text-transparent">
+            Đấu Trường Sinh Tử
+          </h1>
+          <span class="px-1.5 py-0.2 rounded bg-cyan-950/90 text-cyan-300 border border-cyan-500/60 font-['Silkscreen'] text-[9px] font-bold tracking-widest">
+            16-BIT PIXEL
+          </span>
+        </div>
+        <div class="flex items-center gap-2 text-[10px] text-slate-400">
+          <span>TikTok LIVE</span>
+          <span class="text-slate-600">•</span>
+          <span id="tiktokPill" class="px-2 py-0.2 rounded bg-rose-950/90 border border-rose-800 text-rose-300 font-semibold flex items-center gap-1.5 inline-flex">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+            <span id="tiktokPillText">Ngoại tuyến</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Streamer Controls -->
+    <div class="flex items-center gap-2">
+      <!-- Quick Bot Fill Button -->
+      <button onclick="simSpawnBots()" title="Thêm 5 võ sĩ máy vào đấu trường" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded bg-indigo-900/60 hover:bg-indigo-800/80 border border-indigo-500/60 text-indigo-200 text-xs font-bold transition active:scale-95 shadow">
+        <i class="fa-solid fa-gamepad text-cyan-300"></i>
+        <span>Thêm 5 võ sĩ</span>
+      </button>
+
+      <!-- Pop-out Overlay Window Button (ปุ่มMở màn hình OBS) -->
+      <button id="popoutOverlayBtn" title="Mở cửa sổ game riêng để livestream" class="flex items-center gap-1.5 px-3 py-1.5 rounded bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white text-xs font-black transition active:scale-95 shadow-md border-b-2 border-rose-800">
+        <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+        <span>Mở màn hình OBS</span>
+      </button>
+
+      <!-- Copy OBS URL -->
+      <button id="copyObsBtn" title="Sao chép URL cho OBS Browser Source (1080x1920)" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+        <i class="fa-solid fa-copy text-sky-400"></i>
+        <span>Sao chép link OBS</span>
+      </button>
+
+      <!-- Toggle Admin Panel Button -->
+      <button id="toggleAdminBtn" class="px-3.5 py-1.5 rounded bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs flex items-center gap-1.5 transition active:scale-95 shadow-md border-b-2 border-amber-800">
+        <i class="fa-solid fa-sliders"></i>
+        <span id="toggleAdminText">Ẩn điều khiển</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WRAPPER (Arena Center + Admin Right) -->
+  <div class="control-layout flex h-[calc(100vh-48px)] w-full relative overflow-hidden bg-[#030611] justify-center items-center">
+
+    <!-- ================================================= -->
+    <!-- CENTER: TIKTOK LIVE VERTICAL 9:16 ARENA CONTAINER -->
+    <!-- ================================================= -->
+    <main id="gameArenaWrapper" class="flex-1 h-full flex items-center justify-center p-2 lg:p-3 transition-all duration-300 overflow-hidden relative">
+
+      <div id="arenaBox" data-theme="cyber" class="arena-vertical-screen relative flex flex-col overflow-hidden select-none pixel-box">
+
+        <!-- 0. FULL-BLEED CANVAS VIEWPORT (Spans 100% of 9:16 mobile stream in background) -->
+        <div class="arena-ring-viewport">
+          <!-- Pixel Background Canvas (Cyber City, Moon, Searchlights, Hovercars, Rooftop) -->
+          <canvas id="bgCanvas" class="bg-stage-canvas"></canvas>
+
+          <!-- Main Fighters Physics & Combat Canvas (Fighter: Blaze 16-Bit Sprites) -->
+          <canvas id="arenaCanvas" class="combat-canvas"></canvas>
+
+          <!-- CRT Scanline Effect (Retro Arcade Touch) -->
+          <div class="crt-scanlines pointer-events-none"></div>
+        </div>
+
+        <!-- TIKTOK LIVE SAFE ZONE HUD CONTAINER (Top 11% clear, Bottom 32% clear, Sides 5% clear) -->
+        <div class="tiktok-safe-zone-hud">
+          <!-- 1. TOP HEADER HUD (สไตล์ Retro Arcade HUD) -->
+          <div class="arena-top-hud">
+            <div class="flex items-center gap-2.5">
+              <div class="arena-logo-badge pixel-badge"><span class="arena-emoji" aria-hidden="true">⚔️</span></div>
+              <div>
+                <div class="arena-title font-['Chakra_Petch']">Đấu Trường Sinh Tử</div>
+                <div id="roundInfoText" class="arena-round-sub font-['Arial']">Vòng 1 • Chờ người chơi</div>
+              </div>
+            </div>
+
+            <!-- Countdown Timer Box -->
+            <div class="timer-badge-box pixel-border">
+              <span class="timer-sub-label font-['Silkscreen']">THỜI GIAN</span>
+              <span id="arenaTimerVal" class="timer-num font-['Press_Start_2P']">01:15</span>
+            </div>
+          </div>
+
+          <!-- 2. PINK JOIN BANNER (Arcade Marquee Style) -->
+          <div class="join-banner-bar pixel-marquee">
+            <div class="join-banner-content">
+              <span class="join-dot"></span>
+              <span><span class="arena-emoji" aria-hidden="true">💬</span> Bình luận <b>VÀO</b> hoặc <b>JOIN</b> để tham chiến!</span>
+            </div>
+          </div>
+
+          <!-- 3. GIFT & REWARD CHEAT-SHEET GUIDE (Pixel Arcade Badges) -->
+          <div class="reward-guide-panel">
+            <div class="reward-tiers-grid">
+              <div class="tier-item pixel-card"><span class="icon"><span class="arena-emoji" aria-hidden="true">🩸</span></span> Tăng máu <span class="cost">1-4<span class="arena-emoji" aria-hidden="true">💎</span></span></div>
+              <div class="tier-item pixel-card"><span class="icon"><span class="arena-emoji" aria-hidden="true">⚔️</span></span> Vũ khí <span class="cost">5-29<span class="arena-emoji" aria-hidden="true">💎</span></span></div>
+              <div class="tier-item pixel-card"><span class="icon"><span class="arena-emoji" aria-hidden="true">🛡️</span></span> Khiên <span class="cost">30-99<span class="arena-emoji" aria-hidden="true">💎</span></span></div>
+              <div class="tier-item pixel-card"><span class="icon"><span class="arena-emoji" aria-hidden="true">⚡</span></span> Sóng lực <span class="cost">100-299<span class="arena-emoji" aria-hidden="true">💎</span></span></div>
+              <div class="tier-item pixel-card"><span class="icon"><span class="arena-emoji" aria-hidden="true">🚀</span></span> Tuyệt chiêu <span class="cost">300-999<span class="arena-emoji" aria-hidden="true">💎</span></span></div>
+              <div class="tier-item pixel-card"><span class="icon"><span class="arena-emoji" aria-hidden="true">👹</span></span> Khổng lồ <span class="cost">1000+<span class="arena-emoji" aria-hidden="true">💎</span></span></div>
+            </div>
+            <div class="reward-sub-actions">
+              <span class="arena-emoji" aria-hidden="true">❤️</span> 30 tim = <b>+máu</b> | <span class="arena-emoji" aria-hidden="true">➕</span> Theo dõi = <b>khiên</b> | <span class="arena-emoji" aria-hidden="true">🔗</span> Chia sẻ = <b>tăng tốc</b> | <span class="arena-emoji" aria-hidden="true">💀</span> <b>Tặng quà để hồi sinh!</b>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="arena-summary">
+          <section class="floor-roster" aria-label="Võ sĩ trên sàn">
+            <div class="floor-roster-head">
+              <span class="floor-roster-title"><i class="fa-solid fa-users" aria-hidden="true"></i> Võ sĩ trên sàn <strong id="floorRosterCount">(0/100)</strong></span>
+              <span id="floorRosterStatus">CHỜ VÕ SĨ</span>
+            </div>
+            <ul id="floorRosterNames" class="floor-roster-names" tabindex="0" aria-label="Danh sách võ sĩ">
+              <li class="floor-roster-empty">Chưa có võ sĩ</li>
+            </ul>
+          </section>
+          <div class="champion-hud-card pixel-hud">
+            <div class="champ-head"><span class="arena-emoji" aria-hidden="true">🏆</span> Vô địch</div>
+            <div id="champList" class="champ-list"></div>
+          </div>
+        </div>
+
+        <!-- Safe Zone Visual Guide Overlay (Optional toggle for OBS setup) -->
+        <div id="safeZoneGuide" class="safe-zone-guide hidden pointer-events-none">
+          <div class="safe-guide-top font-['Arial']"><span class="arena-emoji" aria-hidden="true">⚠️</span> VÙNG TRÊN (chừa 11% / 220px: hồ sơ / người xem / nút đóng)</div>
+          <div class="safe-guide-sides">
+            <div class="safe-guide-left font-['Arial']">Chừa 5%</div>
+            <div class="safe-guide-center font-['Chakra_Petch']"><span class="arena-emoji" aria-hidden="true">🎯</span> VÙNG AN TOÀN (đấu trường)</div>
+            <div class="safe-guide-right font-['Arial']">Chừa 5%</div>
+          </div>
+          <div class="safe-guide-bottom font-['Arial']"><span class="arena-emoji" aria-hidden="true">⚠️</span> VÙNG DƯỚI (chừa 32% / 620px: bình luận / quà / giỏ hàng)</div>
+        </div>
+
+        <!-- 6. ROUND WINNER VICTORY OVERLAY (Retro Arcade KO Finish) -->
+        <div id="victoryOverlay" class="victory-modal-overlay" hidden>
+          <div class="next-round-counter pixel-border">
+            Vòng mới sau <b id="nextRoundSec" class="text-amber-400 font-['Press_Start_2P'] text-sm">5</b>
+          </div>
+
+          <div class="victory-winner-card">
+            <div class="trophy-badge"><span class="arena-emoji" aria-hidden="true">🏆</span></div>
+            <div class="victory-winner-title">
+              <span id="winnerNameText" class="winner-name font-['Chakra_Petch']"></span>
+            </div>
+            <div id="winnerDescText" class="winner-desc font-['Arial']"></div>
+            <div class="winner-avatar-wrap pixel-border">
+              <img id="winnerAvatarImg" src="/assets/fighter/idle_0.png" alt="Champion">
+              <div class="winner-crown"><span class="arena-emoji" aria-hidden="true">👑</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. FLOATING CHAT BUBBLES LAYER -->
+        <div id="chatBubbleLayer" class="chat-bubble-layer pointer-events-none"></div>
+
+      </div>
+    </main>
+
+    <!-- ================================================= -->
+    <!-- RIGHT: UNIFIED ADMIN CONTROL SIDEBAR (หน้าหลังบ้าน) -->
+    <!-- ================================================= -->
+    <aside id="adminSidebar" class="w-80 lg:w-96 bg-slate-950/95 border-l-2 border-slate-800 flex flex-col overflow-y-auto p-4 shadow-2xl transition-all duration-300 select-none z-40 shrink-0 h-full">
+      
+      <div class="control-nav">
+        <h2>Điều khiển</h2>
+        <div role="tablist" aria-label="Nhóm điều khiển" class="control-tabs">
+          <button type="button" id="liveTab" role="tab" aria-selected="true" aria-controls="livePanel">Trực tiếp</button>
+          <button type="button" id="arenaTab" role="tab" aria-selected="false" aria-controls="arenaPanel" tabindex="-1">Đấu trường</button>
+          <button type="button" id="simTab" role="tab" aria-selected="false" aria-controls="simPanel" tabindex="-1">Mô phỏng</button>
+        </div>
+      </div>
+      <div class="control-section" id="livePanel" role="tabpanel" aria-labelledby="liveTab">
+      <!-- Section 1: TikTok Live Connection -->
+      <div class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 space-y-2.5 shadow-md">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-white flex items-center gap-1.5">
+            <i class="fa-brands fa-tiktok text-pink-400 text-sm"></i>
+            <span>Kết nối TikTok Live</span>
+          </span>
+          <span id="sideConnStatus" class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-800">
+            Ngoại tuyến
+          </span>
+        </div>
+
+        <div class="flex gap-2">
+          <input type="text" id="sideUsernameInput" placeholder="@tên kênh hoặc link TikTok" 
+            class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition font-mono">
+          <button id="sideConnectBtn" class="px-3.5 py-1.5 bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-slate-950 text-xs font-black rounded-lg transition active:scale-95 shadow">
+            Kết nối
+          </button>
+          <button id="sideDisconnectBtn" class="hidden px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-rose-400 text-xs font-bold rounded-lg border border-slate-700">
+            Ngắt
+          </button>
+        </div>
+        <div id="sideConnError" class="text-[10px] text-rose-400 mt-1.5 hidden font-mono"></div>
+
+        <!-- Room Live Stats -->
+        <div class="grid grid-cols-2 gap-2 text-center pt-1">
+          <div class="p-2 bg-slate-950/80 rounded-lg border border-slate-800/80">
+            <span class="text-[10px] text-slate-400 block font-medium"><span class="arena-emoji" aria-hidden="true">👁️</span> Người xem</span>
+            <span id="sideViewerCount" class="text-sm font-black text-amber-300 font-['Press_Start_2P'] text-[11px]">0</span>
+          </div>
+          <div class="p-2 bg-slate-950/80 rounded-lg border border-slate-800/80">
+            <span class="text-[10px] text-slate-400 block font-medium"><span class="arena-emoji" aria-hidden="true">❤️</span> Lượt thả tim</span>
+            <span id="sideLikeCount" class="text-sm font-black text-rose-400 font-['Press_Start_2P'] text-[11px]">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: OBS / TikTok Live Stream Overlay Helper -->
+      <div class="bg-slate-900/90 p-3 rounded-xl border border-amber-500/40 space-y-2 shadow-md bg-gradient-to-b from-slate-900 to-amber-950/20">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5 font-['Chakra_Petch']">
+            <i class="fa-solid fa-tv text-rose-400"></i>
+            <span>Màn hình phát trực tiếp (OBS)</span>
+          </span>
+          <span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-950 text-amber-300 border border-amber-800/80 font-mono">1080x1920</span>
+        </div>
+        <p class="text-[10px] text-slate-400 leading-tight">
+          Mở cửa sổ riêng hoặc dán link vào <b>OBS Browser Source</b> để phát trực tiếp trên TikTok.
+        </p>
+        <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+          <button id="sidePopoutBtn" class="py-1.5 px-2 rounded bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-[11px] font-bold transition active:scale-95 flex items-center justify-center gap-1.5 shadow border-b-2 border-rose-900">
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            <span>Mở cửa sổ</span>
+          </button>
+          <button id="sideCopyUrlBtn" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-bold transition active:scale-95 flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-copy text-sky-400 text-[10px]"></i>
+            <span id="sideCopyText">Sao chép link</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Section 4: Live Event Log Feed -->
+      <div class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 space-y-2 h-[130px] flex flex-col shadow-md">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-list-ul text-emerald-400"></i>
+            <span>Sự kiện trực tiếp</span>
+          </span>
+          <button id="sideClearLogBtn" class="text-[10px] text-slate-400 hover:text-slate-200">Xóa</button>
+        </div>
+
+        <div id="sideEventLog" class="flex-1 overflow-y-auto space-y-1.5 text-[10px] font-mono pr-1">
+          <div class="text-slate-500 italic text-center py-2">Đang chờ sự kiện...</div>
+        </div>
+      </div>
+      </div>
+      <div class="control-section" id="arenaPanel" role="tabpanel" aria-labelledby="arenaTab" hidden>
+      <section class="arena-settings bg-slate-900/90 p-3.5 rounded-xl border border-slate-800">
+        <h2 class="text-xs font-bold text-amber-400">Âm lượng và bản đồ</h2>
+        <div class="arena-audio-actions">
+      <button id="voiceToggle" disabled aria-pressed="false" class="px-2 py-1 rounded border border-cyan-500 text-cyan-200 text-xs">MC: TẮT</button><span id="mcStatus" class="text-[10px] text-cyan-300" aria-live="polite">VieNeu: đang kết nối</span>
+      <button id="sfxToggleBtn" title="Tắt hiệu ứng âm thanh" aria-label="Bật hoặc tắt hiệu ứng âm thanh" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition border border-slate-700">
+        <i id="sfxIcon" class="fa-solid fa-volume-high text-amber-400"></i>
+      </button>
+
+        </div>
+
+        <fieldset class="mc-voice-settings">
+          <legend>Giọng MC VieNeu Turbo</legend>
+          <div class="mc-voice-row">
+            <label for="mcMaleVoice">MC nam</label>
+            <select id="mcMaleVoice" disabled></select>
+            <button id="testMaleVoice" type="button" aria-label="Nghe thử MC nam" disabled>Nghe thử</button>
+          </div>
+          <div class="mc-voice-row">
+            <label for="mcFemaleVoice">MC nữ</label>
+            <select id="mcFemaleVoice" disabled></select>
+            <button id="testFemaleVoice" type="button" aria-label="Nghe thử MC nữ" disabled>Nghe thử</button>
+          </div>
+          <p id="mcVoiceStatus" role="status"></p>
+        </fieldset>
+
+        <label for="mcVolume">Âm lượng MC <output id="mcVolumeValue">85%</output></label>
+        <input id="mcVolume" type="range" min="0" max="100" value="85">
+        <label for="effectsVolume">Âm lượng hiệu ứng <output id="effectsVolumeValue">65%</output></label>
+        <input id="effectsVolume" type="range" min="0" max="100" value="65">
+        <label for="arenaBackground">Bản đồ đấu trường</label>
+        <select id="arenaBackground">
+          <option value="cyber">Thành phố Cyberpunk</option>
+          <option value="summit">Đỉnh núi tuyết</option>
+          <option value="temple">Cổ tự hoàng hôn</option>
+          <option value="desert">Hẻm núi sa mạc</option>
+          <option value="nebula">Trạm vũ trụ</option>
+        </select>
+          <button id="toggleSafeZoneBtn" class="col-span-2 py-1.5 px-2 rounded bg-indigo-950/50 hover:bg-indigo-900/50 text-indigo-300 border border-indigo-700/50 text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-ruler-combined text-amber-400"></i>
+            <span id="toggleSafeZoneText"><span class="arena-emoji" aria-hidden="true">👁️</span> Bật/tắt vùng an toàn TikTok</span>
+          </button>
+      </section>
+
+      <!-- Section 3: Active Fighters List -->
+      <div class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 space-y-2 flex-1 flex flex-col min-h-[160px] shadow-md">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-users text-cyan-400"></i>
+            <span>Võ sĩ trên sàn (<span id="sideFighterCount">0</span>)</span>
+          </span>
+          <span class="text-[9px] text-slate-400 font-['Silkscreen']">ĐANG THI ĐẤU</span>
+        </div>
+
+        <div class="flex-1 overflow-y-auto max-h-[140px] pr-1">
+          <table class="w-full text-[11px] text-left">
+            <tbody id="sideFighterTable" class="divide-y divide-slate-800/80">
+              <tr>
+                <td class="text-slate-500 italic text-center py-4">Chưa có võ sĩ. Hãy nhấn "Thêm 5 võ sĩ"!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      </div>
+      <div class="control-section" id="simPanel" role="tabpanel" aria-labelledby="simTab" hidden>
+      <!-- Section 2: Simulator Sandbox (Arcade Test Buttons) -->
+      <div class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 space-y-2.5 shadow-md">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5 font-['Chakra_Petch']">
+            <i class="fa-solid fa-gamepad"></i>
+            <span>Mô phỏng trận đấu</span>
+          </span>
+          <div class="flex gap-1.5">
+          <button id="removeBotsBtn" type="button" class="text-[10px] px-2 py-0.5 rounded border border-rose-500/50 text-rose-300">Xóa bot</button>
+          <button onclick="simSpawnBots()" class="text-[10px] px-2 py-0.5 rounded bg-indigo-600/30 text-indigo-300 hover:bg-indigo-600/50 border border-indigo-500/40 font-bold transition">
+            + Thêm 5 võ sĩ
+          </button>
+          </div>
+        </div>
+
+        <form id="localNameForm" class="local-name-form">
+          <label for="localNameInput">Tên võ sĩ nhập tay</label>
+          <input id="localNameInput" maxlength="80" placeholder="Ví dụ: Mộc Lan 27" required>
+          <div class="local-name-actions">
+            <button type="submit">Thêm võ sĩ</button>
+            <button id="testLocalNameBtn" type="button">Thử đọc tên</button>
+          </div>
+          <p id="localNameStatus" role="status"></p>
+        </form>
+
+        <!-- สายฟรี (Free Player Actions) -->
+        <div class="space-y-1">
+          <span class="text-[10px] font-bold text-slate-400 block uppercase tracking-wider font-['Silkscreen']"><span class="arena-emoji" aria-hidden="true">💬</span> TƯƠNG TÁC MIỄN PHÍ</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="simJoin()" class="py-1.5 px-2 rounded bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold transition active:scale-95 text-left flex items-center gap-1.5">
+              <span><span class="arena-emoji" aria-hidden="true">🥊</span></span> Bình luận "vào"
+            </button>
+            <button onclick="simLike()" class="py-1.5 px-2 rounded bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/40 text-sky-300 text-[11px] font-bold transition active:scale-95 text-left flex items-center gap-1.5">
+              <span><span class="arena-emoji" aria-hidden="true">❤️</span></span> Thả 30 tim
+            </button>
+            <button onclick="simFollow()" class="py-1.5 px-2 rounded bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/40 text-blue-300 text-[11px] font-bold transition active:scale-95 text-left flex items-center gap-1.5">
+              <span><span class="arena-emoji" aria-hidden="true">➕</span></span> Theo dõi (khiên)
+            </button>
+            <button onclick="simShare()" class="py-1.5 px-2 rounded bg-teal-600/20 hover:bg-teal-600/35 border border-teal-500/40 text-teal-300 text-[11px] font-bold transition active:scale-95 text-left flex items-center gap-1.5">
+              <span><span class="arena-emoji" aria-hidden="true">🔗</span></span> Chia sẻ (tăng tốc)
+            </button>
+          </div>
+        </div>
+
+        <!-- สายเปย์ (Gifts & Special Attacks) -->
+        <div class="space-y-1 pt-1">
+          <span class="text-[10px] font-bold text-amber-400 block uppercase tracking-wider font-['Silkscreen']"><span class="arena-emoji" aria-hidden="true">🎁</span> QUÀ VÀ KỸ NĂNG</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="simRose()" class="py-1.5 px-2 rounded bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-300 text-[11px] font-bold transition active:scale-95 text-left flex items-center gap-1.5">
+              <span><span class="arena-emoji" aria-hidden="true">🌹</span></span> Hoa hồng (hồi sinh/tăng máu)
+            </button>
+            <button onclick="simWeapon()" class="py-1.5 px-2 rounded bg-purple-500/20 hover:bg-purple-500/35 border border-purple-500/40 text-purple-300 text-[11px] font-bold transition active:scale-95 text-left flex items-center gap-1.5">
+              <span><span class="arena-emoji" aria-hidden="true">⚔️</span></span> Triệu hồi kiếm
+            </button>
+            <button onclick="simShield()" class="py-1.5 px-2 rounded bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-500/40 text-indigo-300 text-[11px] font-bold transition active:scale-95 text-left flex items-center gap-1.5">
+              <span><span class="arena-emoji" aria-hidden="true">🛡️</span></span> Khiên năng lượng
+            </button>
+            <button onclick="simSpecial()" class="py-1.5 px-2 rounded bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-500/40 text-cyan-300 text-[11px] font-bold transition active:scale-95 text-left flex items-center gap-1.5">
+              <span><span class="arena-emoji" aria-hidden="true">⚡</span></span> Sóng năng lượng
+            </button>
+            <button onclick="simBoss()" class="py-1.5 px-2 rounded bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/40 text-rose-300 text-[11px] font-bold transition active:scale-95 text-left flex items-center gap-1.5 col-span-2">
+              <span><span class="arena-emoji" aria-hidden="true">👹</span></span> Hóa khổng lồ (1000+<span class="arena-emoji" aria-hidden="true">💎</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- Ultimate Button -->
+        <button onclick="simUltimate()" class="w-full py-2 px-3 rounded bg-gradient-to-r from-rose-600 via-amber-500 to-cyan-500 hover:opacity-95 text-white text-xs font-black shadow-lg shadow-rose-950/40 transition active:scale-95 flex items-center justify-center gap-1.5 border border-amber-300">
+          <span><span class="arena-emoji" aria-hidden="true">🚀</span></span>
+          <span class="font-['Chakra_Petch'] uppercase tracking-wider">Tuyệt chiêu quét sạch!</span>
+        </button>
+
+        <!-- Round Management & Safe Zone Overlay Guide -->
+        <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-800">
+          <button onclick="simReset()" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold transition">
+            <span class="arena-emoji" aria-hidden="true">🔄</span> Đặt lại trận đấu
+          </button>
+          <button onclick="simForceWin()" class="py-1.5 px-2 rounded bg-amber-600/20 hover:bg-amber-600/40 border border-amber-500/40 text-amber-300 text-[11px] font-bold transition">
+            <span class="arena-emoji" aria-hidden="true">🏆</span> Kết thúc vòng thử
+          </button>
+
+        </div>
+      </div>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="scenes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

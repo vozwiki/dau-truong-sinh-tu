@@ -1,0 +1,133 @@
+{
+  "defaults": {
+    "male": "Adam",
+    "female": "Ngọc Huyền"
+  },
+  "presets": [
+    {
+      "id": "Adam bựa",
+      "region": "Bắc",
+      "gender": "male"
+    },
+    {
+      "id": "Trúc Ly",
+      "region": "Bắc",
+      "gender": "female"
+    },
+    {
+      "id": "Thiện Minh",
+      "region": "Bắc",
+      "gender": "male"
+    },
+    {
+      "id": "Mai Anh",
+      "region": "Bắc",
+      "gender": "female"
+    },
+    {
+      "id": "Hải Đăng",
+      "region": "Bắc",
+      "gender": "male"
+    },
+    {
+      "id": "Thùy Dung",
+      "region": "Nam",
+      "gender": "female"
+    },
+    {
+      "id": "Thiền Tâm Đức",
+      "region": "Bắc",
+      "gender": "male"
+    },
+    {
+      "id": "Ngọc Huyền",
+      "region": "Bắc",
+      "gender": "female"
+    },
+    {
+      "id": "Quang Sơn",
+      "region": "Trung",
+      "gender": "male"
+    },
+    {
+      "id": "Ngọc Trân",
+      "region": "Trung",
+      "gender": "female"
+    },
+    {
+      "id": "Minh Đức",
+      "region": "Bắc",
+      "gender": "male"
+    },
+    {
+      "id": "Phạm Tuyên",
+      "region": "Bắc",
+      "gender": "male"
+    },
+    {
+      "id": "Thái Sơn",
+      "region": "Nam",
+      "gender": "male"
+    },
+    {
+      "id": "Xuân Vĩnh",
+      "region": "Bắc",
+      "gender": "male"
+    },
+    {
+      "id": "Thanh Bình",
+      "region": "Bắc",
+      "gender": "male"
+    },
+    {
+      "id": "Ngọc Linh",
+      "region": "Bắc",
+      "gender": "female"
+    },
+    {
+      "id": "Đoan Trang",
+      "region": "Bắc",
+      "gender": "female"
+    },
+    {
+      "id": "Thục Đoan",
+      "region": "Nam",
+      "gender": "female"
+    },
+    {
+      "id": "Minh Triết",
+      "region": "Nam",
+      "gender": "male"
+    },
+    {
+      "id": "Mỹ Duyên",
+      "region": "Nam",
+      "gender": "female"
+    },
+    {
+      "id": "Quỳnh Anh",
+      "region": "Bắc",
+      "gender": "female"
+    },
+    {
+      "id": "Đức Trí",
+      "region": "Nam",
+      "gender": "male"
+    },
+    {
+      "id": "Kim Thanh",
+      "region": "Nam",
+      "gender": "female"
+    },
+    {
+      "id": "Adam",
+      "region": "Nam",
+      "gender": "male"
+    },
+    {
+      "id": "Quốc Tuấn",
+      "region": "Bắc",
+      "gender": "male"
+    }
+  ]
+}

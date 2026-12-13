@@ -1,0 +1,36 @@
+@font-face {
+  font-family: "Arena Icons";
+  src: url("assets/fonts/fa-solid-900.woff2") format("woff2");
+  font-weight: 900;
+  font-display: block;
+}
+@font-face {
+  font-family: "Arena Brands";
+  src: url("assets/fonts/fa-brands-400.woff2") format("woff2");
+  font-display: block;
+}
+@font-face {
+  font-family: "Arena Emoji";
+  src: url("assets/fonts/arena-emoji.ttf") format("truetype");
+  font-display: swap;
+}
+.fa-solid, .fa-brands {
+  display: inline-block;
+  font-style: normal;
+  text-rendering: auto;
+  line-height: 1;
+}
+.fa-solid { font-family: "Arena Icons" !important; font-weight: 900; }
+.fa-brands { font-family: "Arena Brands" !important; font-weight: 400; }
+.fa-arrow-up-right-from-square::before { content: "\f08e"; }
+.fa-check::before { content: "\f00c"; }
+.fa-copy::before { content: "\f0c5"; }
+.fa-gamepad::before { content: "\f11b"; }
+.fa-list-ul::before { content: "\f0ca"; }
+.fa-ruler-combined::before { content: "\f546"; }
+.fa-sliders::before { content: "\f1de"; }
+.fa-tiktok::before { content: "\e07b"; }
+.fa-tv::before { content: "\f26c"; }
+.fa-users::before { content: "\f0c0"; }
+.fa-volume-high::before { content: "\f028"; }
+.fa-volume-xmark::before { content: "\f6a9"; }
